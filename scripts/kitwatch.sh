@@ -99,9 +99,17 @@ freeport() {
 }
 pw() { echo "$1$(od -An -N10 -tx1 /dev/urandom | tr -d ' \n')!a1"; }
 auth=(); [[ -n ${GH_TOKEN:-} ]] && auth=(-H "Authorization: Bearer $GH_TOKEN")
-api() { curl -sf --retry 1 --max-time 30 "${auth[@]}" "https://api.github.com/repos/$1" || envfail "GitHub's API refused https://api.github.com/repos/$1"; }
+# one lost connection is not a red week: four more tries, 1, 2, 4 and 8 seconds apart, on every error (without
+# --retry-all-errors curl gives up at once on a connection that was reset), and no new try after three minutes, a wait
+# the server asks for included; -S leaves curl's own reason in the log. Each answer goes to a file: curl empties it
+# before the next try, where a pipe would keep the first half of a broken one
+net=(--connect-timeout 20 --retry 4 --retry-all-errors --retry-max-time 180)
+api() {
+  curl -sSf "${net[@]}" --max-time 30 "${auth[@]}" -o "$WORK/api.json" "https://api.github.com/repos/$1" || envfail "GitHub's API refused https://api.github.com/repos/$1 (curl exit $?)"
+  cat "$WORK/api.json"
+}
 raw() {   # raw <repo> <ref> <path> <file>
-  curl -sf --retry 1 --max-time 120 "${auth[@]}" -o "$4" "https://raw.githubusercontent.com/$1/$2/$3" || envfail "fetch https://raw.githubusercontent.com/$1/$2/$3"
+  curl -sSf "${net[@]}" --max-time 120 "${auth[@]}" -o "$4" "https://raw.githubusercontent.com/$1/$2/$3" || envfail "fetch https://raw.githubusercontent.com/$1/$2/$3 (curl exit $?)"
 }
 jget() { python3 -c 'import json,sys; print(json.load(sys.stdin)[sys.argv[1]])' "$1"; }
 
@@ -511,7 +519,8 @@ if [[ -f internal/community/kits/ports.json ]]; then
   while IFS=$'\t' read -r repo path; do
     case $repo in "$FRK_REPO") ref=$FRK_NEW ;; "$DD_REPO") ref=$DD_NEW ;; "$WIA_REPO") ref=$WIA_NEW ;; "$PM_REPO") ref=$PM_NEW ;; *) continue ;; esac
     mkdir -p "$WORK/files/$repo/$(dirname "$path")"
-    code=$(curl -s --retry 1 --max-time 120 "${auth[@]}" -o "$WORK/files/$repo/$path" -w '%{http_code}' "https://raw.githubusercontent.com/$repo/$ref/$path" || true)
+    code=$(curl -sS "${net[@]}" --max-time 120 "${auth[@]}" -o "$WORK/files/$repo/$path" -w '%{http_code}' "https://raw.githubusercontent.com/$repo/$ref/$path") ||
+      code="${code:-nothing} (curl exit $?)"   # a 200 or a 404 whose transfer broke is a lost connection, not an answer
     case $code in
       200) ;;
       404) rm -f -- "$WORK/files/$repo/$path" ;;   # gone from the newest kit: kitshape ports says 'file gone' (DRIFT)
