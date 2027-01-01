@@ -55,7 +55,7 @@ jobs:
       - name: drop the mask lines from the log (each run's generated passwords)
         if: always()
         run: if [ -f proof-macos.log ]; then sed -i '' '/^::add-mask::/d' proof-macos.log; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: proof-macos-${{ matrix.os }}
