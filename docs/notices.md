@@ -98,7 +98,7 @@ These files are used unmodified; their source, at the exact version linked:
 |---|---|---|
 | `uplot` (bundled into `internal/web/dist/app.js`) | 1.6.32 | MIT |
 | `pev2` (the plan viewer, bundled into `internal/web/dist/pev2/pev2.js`, loaded only on the Plan page; its own bundle's parts are listed in THIRD-PARTY-NOTICES.md) | 1.25.0 | PostgreSQL |
-| `vue` (pev2's framework, `internal/web/dist/pev2/vue.js`) | 3.5.44 | MIT |
+| `vue` (pev2's framework, `internal/web/dist/pev2/vue.js`) | 3.5.48 | MIT |
 | `bootstrap` (CSS only, inside the viewer's shadow root, `internal/web/dist/pev2/bootstrap.min.css`) | 5.3.8 | MIT |
 | `@fortawesome/fontawesome-svg-core` (styles.css as `internal/web/dist/pev2/fontawesome.css`) | 6.7.2 | MIT |
 
