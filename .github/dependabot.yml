@@ -1,6 +1,6 @@
 # Dependency updates as pull requests, weekly: Go modules, the frontend's npm packages, the Actions used by CI.
 # Every version is pinned in go.sum / package-lock.json; this is how a pin moves on purpose.
-# GitHub reads this file from the default branch only: it arms when phase1 merges to main.
+# GitHub reads this file from the default branch only.
 version: 2
 updates:
   - package-ecosystem: gomod
@@ -14,3 +14,8 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    ignore:
+      # v4 installs cosign v3, which drops the signature files a release carries today (release.yml): a bump changes the
+      # release's assets and docs/airgap.md with them, so it is made by hand
+      - dependency-name: sigstore/cosign-installer
+        update-types: ["version-update:semver-major"]
