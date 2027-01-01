@@ -141,7 +141,7 @@ job_stats_first_build	left-out
 job_stats_hourly	window	snapshot_at						scheduler,job_id
 job_step_runs	window	start_time		output				step_name,status,output
 job_thresholds	state					created_by,client,ended_by		level,job_name,last_fail_is,created_by,client,ended_by
-job_versions	state			definition,changes,script				scheduler,job_id,job_name,def_hash,definition,changes,script
+job_versions	state			definition,changes,script				scheduler,job_id,job_name,def_hash,definition,changes,script,text_setting
 jobs	state			command				scheduler,job_name,schedule,command,datname,run_as,nodename,schedule_note
 log_cursor	left-out							
 log_events	window	snapshot_at		statement,detail,message		client,usename	kind = 'auth_fail'	kind,client,usename,datname,statement,detail,source,event_key,shape_key,level,message
